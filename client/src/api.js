@@ -2,6 +2,17 @@ import axios from "axios";
 
 // 后端 API 的基础 URL（注意端口是 3001）
 const API_URL = "http://localhost:3001/api/messages";
+const USER_API_URL = "http://localhost:3001/api/users";
+
+export const getUsers = async () => {
+    try {
+        const response = await axios.get(USER_API_URL);
+        return response.data;
+    } catch (error) {
+        console.error("获取用户信息失败", error);
+        throw error;
+    }
+};
 
 // 获取所有消息
 export const getMessages = async () => {

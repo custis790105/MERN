@@ -10,13 +10,13 @@ const getMessages = async (req, res) => {
     const messages = await Message.find().sort({ createdAt: -1 });
     
     // 返回成功响应
-    res.json({
+    return res.status(200).json({
       success: true,
       data: messages
     });
   } catch (error) {
     // 如果出错，返回错误响应
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
@@ -41,13 +41,13 @@ const createMessage = async (req, res) => {
     await message.save();
 
     // 返回成功响应
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
       data: message
     });
   } catch (error) {
     // 如果出错，返回错误响应
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });

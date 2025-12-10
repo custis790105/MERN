@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./App.css";
 import { getMessages, createMessage, getUsers } from "./api";
+import ColorSpans from "./ColorSpans";
 
 function App() {
     // 状态管理
@@ -186,6 +187,9 @@ function App() {
                         </ul>
                     )}
                 </div>
+
+                {/* React 状态控制样式示例 */}
+                <ColorSpans />
             </main>
         </div>
     );

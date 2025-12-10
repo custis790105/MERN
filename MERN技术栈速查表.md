@@ -1277,6 +1277,168 @@ module.exports = mongoose.model('ModelName', schema);
 
 ---
 
+## 🎓 面试题示例
+
+### React 面试题：通过状态控制元素样式
+
+**题目要求**：
+- 4 个 `<span>` 元素
+- 1 个 `<button>` 按钮
+- 点击 button：
+  - 第1次：第1个 span 变绿色（index 0）
+  - 第2次：前2个 span 变绿色（index 0, 1）
+  - 第3次：前3个 span 变绿色（index 0, 1, 2）
+  - 第4次：4个 span 都变绿色（index 0, 1, 2, 3）
+  - 第5次：所有 span 变红色
+
+**关键点**：
+- ❌ **不要**使用原生 JavaScript 直接操作 DOM（如 `document.getElementById()`）
+- ✅ **使用** React 状态（`useState`）控制样式
+- ✅ **使用** `style` 属性动态设置样式
+
+**实现代码**：
+
+```javascript
+import React, { useState } from 'react';
+
+function ColorSpans() {
+  const [clickCount, setClickCount] = useState(0);
+  const spans = [0, 1, 2, 3];
+
+  const handleClick = () => {
+    setClickCount(clickCount + 1);
+  };
+
+  const getSpanColor = (index) => {
+    if (clickCount === 5) {
+      return 'red';  // 第5次，全部变红
+    } else if (clickCount > 0 && index < clickCount) {
+      return 'green';  // 前 clickCount 个变绿
+    } else {
+      return 'gray';  // 默认颜色
+    }
+  };
+
+  return (
+    <div>
+      {spans.map((index) => (
+        <span 
+          key={index}
+          style={{
+            backgroundColor: getSpanColor(index),
+            color: 'white',
+            padding: '10px 20px',
+            margin: '5px'
+          }}
+        >
+          Span {index}
+        </span>
+      ))}
+      <button onClick={handleClick}>
+        点击我 (已点击 {clickCount} 次)
+      </button>
+    </div>
+  );
+}
+```
+
+**核心概念**：
+- `useState`：管理点击次数状态
+- `map`：遍历数组生成 JSX 元素
+- `key`：React 要求列表项必须有唯一 key
+- `style`：动态设置样式（对象形式）
+- 声明式编程：通过状态控制 UI，而不是直接操作 DOM
+
+**完整示例**：见 `client/src/ColorSpans.js`
+
+---
+
+### Node.js 面试题：Promise.all 并行计算哈希值
+
+**题目要求**：
+- 计算多个文件的哈希值
+- 错误提示："each hash is computed in a separate event loop iteration: wrong answer"
+
+**问题分析**：
+- 错误提示说明每个哈希值在单独的事件循环迭代中计算（串行执行）
+- 应该使用 `Promise.all` 并行执行所有哈希计算
+
+**关键点**：
+- ❌ **不要**串行执行（一个接一个，太慢）
+- ✅ **使用** `Promise.all` 并行执行（同时进行，更快）
+- ✅ **等待**所有操作完成后返回结果
+
+**错误方式1：不加 await（❌）**
+
+```javascript
+// ❌ 错误：不会等待异步操作完成
+const hashes = [];
+files.forEach((file) => {
+  fs.readFile(file).then(data => {
+    const hash = crypto.createHash('sha256').update(data).digest('hex');
+    hashes.push(hash);
+  });
+});
+return hashes;  // ❌ 返回空数组，因为异步还没完成
+```
+
+**错误方式2：串行执行（⚠️）**
+
+```javascript
+// ⚠️ 错误：每个在单独的事件循环迭代中计算（太慢）
+const hashes = [];
+for (const file of files) {
+  const data = await fs.readFile(file);  // 等待第一个完成
+  const hash = crypto.createHash('sha256').update(data).digest('hex');
+  hashes.push(hash);  // 然后才执行第二个
+}
+return hashes;  // ✅ 有结果，但慢（如果每个文件1秒，3个文件需要3秒）
+```
+
+**正确方式：Promise.all（✅）**
+
+```javascript
+// ✅ 正确：所有哈希计算在同一个事件循环迭代中启动
+async function computeHashes(files) {
+  // 使用 map 创建 Promise 数组（所有操作同时启动）
+  const hashPromises = files.map(async (file) => {
+    const data = await fs.readFile(file);
+    return crypto.createHash('sha256').update(data).digest('hex');
+  });
+  
+  // 等待所有 Promise 完成
+  return await Promise.all(hashPromises);
+  // ✅ 有结果，且快（如果每个文件1秒，3个文件只需要1秒，因为并行）
+}
+```
+
+**Promise.all 详解**：
+
+```javascript
+// Promise.all 的作用：
+// 1. 同时启动所有异步操作（并行）
+// 2. 等待所有操作完成
+// 3. 返回所有结果（数组形式）
+
+const promises = [
+  computeHash('file1.txt'),  // 同时启动
+  computeHash('file2.txt'),  // 同时启动
+  computeHash('file3.txt')   // 同时启动
+];
+
+const results = await Promise.all(promises);
+// results = [hash1, hash2, hash3]
+```
+
+**性能对比**：
+- 不加 await：0 秒（不等待），但拿不到结果 ❌
+- 串行 await：3 秒（1+1+1），能拿到结果但慢 ⚠️
+- Promise.all：1 秒（并行），能拿到结果且快 ✅
+
+**完整示例**：见 `server/examples/promiseAllExample.js`
+
+---
+
 ## 🎯 关键概念速记
 
 ### React
